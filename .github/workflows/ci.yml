@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run smoke tests
+        run: python -m unittest discover -s tests -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: |
+          docker build -t smart-lock ./smart-lock
+          docker build -t climate-control ./climate-control
+          docker build -t refrigerator-pid ./refrigerator-pid
+          docker build -t mqtt-lighting ./mqtt-lighting
+          docker build -t lighting-automation ./lighting-automation
+          docker build -t telemetry-dashboard ./telemetry-dashboard
+      - name: Run containers
+        run: |
+          docker run --rm smart-lock
+          docker run --rm climate-control
+          docker run --rm refrigerator-pid
+          docker run --rm mqtt-lighting python -u mqtt_lighting.py --demo
+          docker run --rm lighting-automation
+          docker run --rm telemetry-dashboard
